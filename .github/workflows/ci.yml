@@ -1,0 +1,42 @@
+name: CI
+on:
+  push: { branches: [main] }
+  pull_request:
+concurrency: { group: "${{ github.ref }}", cancel-in-progress: true }
+permissions: { contents: read }
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env: { POSTGRES_USER: orderflow, POSTGRES_PASSWORD: orderflow, POSTGRES_DB: orderflow }
+        ports: ["5432:5432"]
+        options: --health-cmd "pg_isready -U orderflow" --health-interval 3s --health-retries 20
+    env: { NEXT_TELEMETRY_DISABLED: 1, DATABASE_URL: "postgres://orderflow:orderflow@localhost:5432/orderflow" }
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 22, cache: npm }
+      - run: npm ci --no-audit --no-fund
+      - run: npm run lint
+      - run: npm run build
+      - run: npm run check
+      - run: PGPASSWORD=orderflow createdb -h localhost -U orderflow orderflow_test
+      - run: npm test
+        env: { TEST_DATABASE_URL: "postgres://orderflow:orderflow@localhost:5432/orderflow_test" }
+      - run: npx playwright install --with-deps chromium
+      - name: Run the built app and test it in a browser
+        run: |
+          (npm start > /tmp/server.log 2>&1 &)
+          for i in $(seq 40); do curl -sf localhost:5080/api/health && break; sleep 0.5; done
+          npm run e2e || (cat /tmp/server.log && exit 1)
+  image:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - run: docker build -t orderflow .
+      - name: Start it with its database
+        run: docker compose up -d && for i in $(seq 60); do curl -sf localhost:5080/api/health && exit 0; sleep 1; done; docker compose logs; exit 1
