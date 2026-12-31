@@ -27,7 +27,7 @@ test("the forecast follows the last weeks", () => {
 });
 test("the range of the forecast holds what it promises", () => {
   // 400 made-up shops with random buyers. The real day has to be inside of the range in about eight of ten cases.
-  let seed = 7, inside = 0; const random = () => { seed = (seed * 1664525 + 1013904223) % 4294967296; return seed / 4294967296; }, day = (rate: number) => { let count = 0, left = Math.exp(-rate), p = random(); while (p > left) { count++; p *= random(); } return count; };
+  let seed = 7, inside = 0; const random = () => { seed = (seed * 1664525 + 1013904223) % 4294967296; return seed / 4294967296; }, day = (rate: number) => { const floor = Math.exp(-rate); let count = 0, p = random(); while (p > floor) { count++; p *= random(); } return count; };
   for (let shop = 0; shop < 400; shop++) { const rate = 0.5 + random() * 6, plan = forecast(Array.from({ length: 90 }, () => day(rate))), stock = Math.round(rate * (8 + random() * 20)), range = runsOut(stock, plan)!; let left = stock, days = 0; while (left > 0) { left -= day(rate); days++; } if (days >= range.early && days <= (range.late ?? 9999) + 1) inside++; }
   expect(inside / 400).toBeGreaterThan(0.76);
 });
