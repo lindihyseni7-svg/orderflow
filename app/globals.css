@@ -1,0 +1,33 @@
+@import "tailwindcss";
+@import "@fontsource-variable/archivo/wdth.css";
+
+@theme {
+  --font-sans: "Archivo Variable", system-ui, sans-serif;
+  --color-ink: #10123a; --color-soft: #54557a; --color-line: #dedeef; --color-edge: #8486a8; --color-ground: #f4f4fb; --color-paper: #ffffff;
+  --color-blue: #3d2ee0; --color-blue-deep: #2c1fb3; --color-blue-pale: #ebeafe; --color-blue-mid: #a7a0f5;
+  --color-sun: #ff8f1f; --color-sun-ink: #944100; --color-sun-pale: #fff0de; --color-red: #b3231b; --color-red-pale: #fde8e6;
+  --radius-md: 3px; --radius-lg: 4px;
+  --shadow-card: 0 1px 0 rgb(16 18 58 / .1), 0 2px 8px rgb(16 18 58 / .07); --shadow-high: 0 18px 50px -12px rgb(16 18 58 / .45);
+}
+@layer base {
+  html { color-scheme: light; scroll-behavior: smooth; scroll-padding-top: 5rem; }
+  body { background: var(--color-ground); color: var(--color-ink); font-size: 15px; line-height: 1.45; -webkit-font-smoothing: antialiased; }
+  h1, h2, h3 { text-wrap: balance; }
+  button, select, summary { cursor: pointer; } button:disabled { cursor: not-allowed; }
+  :focus-visible { outline: 3px solid var(--color-sun); outline-offset: 2px; }
+  ::selection { background: var(--color-blue-mid); }
+  dialog { margin: auto; color: inherit; } dialog::backdrop { background: rgb(16 18 58 / .6); }
+}
+/* Wide letters, like the ones printed on cartons. */
+@utility wide { font-stretch: 122%; font-weight: 750; letter-spacing: -.015em; }
+@utility num { font-variant-numeric: tabular-nums; }
+@utility field { width: 100%; min-height: 40px; border: 1.5px solid var(--color-edge); border-radius: 3px; background: var(--color-paper); color: var(--color-ink); padding: 7px 10px; font-size: 15px; &::placeholder { color: #65668a; } &[aria-invalid="true"] { border-color: var(--color-red); } &:disabled { background: var(--color-ground); } }
+@utility wrap { width: min(100% - 32px, 1280px); margin-inline: auto; }
+/* Goods that belong to somebody already, but still lie on the shelf. */
+@utility stripes { background: repeating-linear-gradient(135deg, var(--color-blue) 0 2.5px, var(--color-blue-pale) 2.5px 5px); }
+@keyframes rise { from { opacity: 0; translate: 0 8px; } }
+@keyframes pulse-soft { 50% { opacity: .5; } }
+@keyframes hit { 0% { box-shadow: 0 0 0 0 var(--color-sun); } 100% { box-shadow: 0 0 0 14px transparent; } }
+@keyframes scan { 0%, 100% { translate: 0 -46px; } 50% { translate: 0 46px; } }
+@media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition: none !important; scroll-behavior: auto !important; } }
+@media print { @page { margin: 8mm; } body { background: #fff; } .no-print { display: none !important; } }
