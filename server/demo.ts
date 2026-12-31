@@ -7,7 +7,7 @@ import { fillWaiting } from "./orders";
 import { eanOf, goods, minimumOf, people, priceOf, story, suppliers } from "./story";
 
 const hours = 24, ahead = 2, steps: Partial<Record<Status, Status[]>> = { CONFIRMED: ["CONFIRMED"], PROCESSING: ["CONFIRMED", "PROCESSING"], READY: ["CONFIRMED", "PROCESSING", "READY"], SHIPPED: ["CONFIRMED", "PROCESSING", "READY", "SHIPPED"], DELIVERED: ["CONFIRMED", "PROCESSING", "READY", "SHIPPED", "DELIVERED"], RETURNED: ["CONFIRMED", "SHIPPED", "RETURNED"], CANCELLED: ["CONFIRMED", "CANCELLED"] };
-const words: Record<string, string> = { CONFIRMED: "confirmed it: everything is there and reserved", PROCESSING: "made it in process", READY: "packed it: every piece scanned", SHIPPED: "made it shipped", DELIVERED: "made it delivered", RETURNED: "made it returned", CANCELLED: "made it cancelled" };
+const words: Record<string, string> = { CONFIRMED: "confirmed it: everything is there and reserved", PROCESSING: "began to pack it", READY: "packed it: every piece scanned", SHIPPED: "shipped it", DELIVERED: "marked it as delivered", RETURNED: "took it back", CANCELLED: "cancelled it" };
 /** Many rows with one statement: one JSON text is much faster to send than thousands of values. */
 const from = (rows: object[], shape: string) => sql`from jsonb_to_recordset(${json(rows)}) as r(${sql.unsafe(shape)})`;
 async function fill() {

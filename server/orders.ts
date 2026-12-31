@@ -10,6 +10,7 @@ import { hold, move, type Held } from "./stock";
 export type CustomerInput = { name: string; email?: string | null; phone?: string | null; street?: string | null; city?: string | null; country?: string | null };
 export type OrderInput = { customerId?: string; customer?: CustomerInput; items: { productId?: string; sku?: string; quantity: number; price?: string | null }[]; isPaid?: boolean; note?: string | null; shipTo?: string | null; externalId?: string | null };
 type Origin = "PERSON" | "FILE" | "API";
+const did: Record<Status, string> = { NEW: "", CONFIRMED: "confirmed it: everything is there and reserved", PROCESSING: "began to pack it", READY: "packed it", SHIPPED: "shipped it", DELIVERED: "marked it as delivered", CANCELLED: "cancelled it", RETURNED: "took it back" };
 const title: Record<Status, string> = { NEW: "new", CONFIRMED: "confirmed", PROCESSING: "in process", READY: "ready to ship", SHIPPED: "shipped", DELIVERED: "delivered", CANCELLED: "cancelled", RETURNED: "returned" };
 
 /** Somebody with an e-mail address that is known already is the same customer. */
@@ -75,7 +76,7 @@ async function go(tx: Tx, actor: Actor, id: string, change: Change) {
   }
   await move(tx, actor, steps);
   await tx`update orders set status = ${to}, version = version + 1, changed_at = now(), shipped_at = ${to === "SHIPPED" ? sql`now()` : sql`shipped_at`}, tracking = coalesce(${change.tracking ?? null}, tracking), cancel_reason = ${to === "CANCELLED" || to === "RETURNED" ? (change.reason ?? null) : null} where id = ${id}`;
-  await note(tx, actor, "ORDER", `${to === "PROCESSING" && order.status === "READY" ? "opened the parcel again" : `made it ${title[to]}`}${change.reason ? `: ${change.reason}` : ""}`, { orderId: id });
+  await note(tx, actor, "ORDER", `${to === "PROCESSING" && order.status === "READY" ? "opened the parcel again" : did[to]}${change.reason ? `: ${change.reason}` : ""}`, { orderId: id });
   if (to === "CONFIRMED" || to === "SHIPPED") await prepare(tx, actor.workspaceId, id, to);
   return { products: to === "CANCELLED" || to === "RETURNED" ? steps.map(({ product }) => product.id) : [] };
 }
