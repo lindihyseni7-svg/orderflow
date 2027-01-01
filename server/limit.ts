@@ -8,5 +8,5 @@ export function limit(key: string, most: number, time: number) {
   if (!entry || entry.until < now) { counts.set(key, { count: 1, until: now + time }); return; }
   if (++entry.count > most) { const minutes = Math.ceil((entry.until - now) / 60_000); throw new Problem(429, `Too many tries. Please wait ${minutes === 1 ? "a minute" : `${minutes} minutes`}.`); }
 }
-/** Render puts Cloudflare in front, which writes the real address into its own header. Elsewhere the nearest proxy wrote the last one; the others can be invented. */
-export const addressOf = (request: Request) => request.headers.get("cf-connecting-ip") ?? (request.headers.get("x-forwarded-for")?.split(",").at(-1)?.trim() || "local");
+/** Render puts Cloudflare in front, which writes the real address into its own header. On Vercel a visitor could invent that header, so it is not read there. Elsewhere the nearest proxy wrote the last one; the others can be invented. */
+export const addressOf = (request: Request) => (process.env.VERCEL ? null : request.headers.get("cf-connecting-ip")) ?? (request.headers.get("x-forwarded-for")?.split(",").at(-1)?.trim() || "local");

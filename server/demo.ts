@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { after } from "next/server";
 import type { Status } from "../core/flow";
 import { sum } from "../core/money";
 import { startSession } from "./auth";
@@ -37,7 +38,7 @@ export async function startDemo() {
   if (!id) { await fill(); id = await take(); }
   const [user] = await sql<{ id: string }[]>`select id from users where workspace_id = ${id!} and role = 'ADMIN'`;
   await startSession(user!.id, hours);
-  void keepDemosReady();
+  after(keepDemosReady);
 }
 let filling: Promise<void> | null = null;
 /** Two demos always wait, so nobody has to. */

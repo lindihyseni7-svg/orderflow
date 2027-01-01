@@ -1,7 +1,8 @@
 import type { NextConfig } from "next";
 
 const config: NextConfig = {
-  output: "standalone", poweredByHeader: false, serverExternalPackages: ["postgres", "nodemailer"],
+  // Vercel packs the app in its own way.
+  ...(!process.env.VERCEL && { output: "standalone" as const }), poweredByHeader: false, serverExternalPackages: ["postgres", "nodemailer"],
   // Files that are opened by their name while the server runs. The build can't see that it needs them.
   outputFileTracingIncludes: { "/**": ["./server/migrations/*"] },
   headers: async () => [{ source: "/((?!api/).*)", headers: [

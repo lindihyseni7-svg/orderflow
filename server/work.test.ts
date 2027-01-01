@@ -3,6 +3,8 @@ import { afterAll, beforeAll, beforeEach, expect, test, vi } from "vitest";
 import { readCsv } from "../core/table";
 
 const jar = new Map<string, string>();
+// The tests call the server without a request, so "after the answer" is now.
+vi.mock("next/server", () => ({ after: (run: () => unknown) => void run() }));
 vi.mock("next/headers", () => ({ cookies: async () => ({ get: (name: string) => (jar.has(name) ? { value: jar.get(name) } : undefined), set: (name: string, value: string) => jar.set(name, value), delete: (name: string) => jar.delete(name) }) }));
 const { sql } = await import("./db"), { migrate } = await import("./migrate"), auth = await import("./auth"), orders = await import("./orders"), stock = await import("./stock"), lists = await import("./lists"), buying = await import("./purchases"), { bringIn, takeOut } = await import("./files"), { startDemo, sweep, keepDemosReady } = await import("./demo"), { race } = await import("./race"), { handle } = await import("./api"), { sampleFiles } = await import("./story"), { readSheet } = await import("./sheet"), goods = await import("./products");
 let me: import("./auth").Me, people = 0;

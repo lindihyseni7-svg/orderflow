@@ -17,6 +17,7 @@ import { cancelPurchase, order, plans, receive } from "./purchases";
 import { race } from "./race";
 import { count, proof } from "./stock";
 import { sampleFiles } from "./story";
+import { tidyAfter } from "./worker";
 
 type Input<S> = S extends z.ZodType ? z.infer<S> : undefined;
 type Context<S> = { request: Request; id: string; me: Me; query: URLSearchParams; input: Input<S> };
@@ -153,6 +154,7 @@ on("POST", "race", null, none, ({ request }) => { limit(`race:${addressOf(reques
 
 const answer = (status: number, body: unknown) => Response.json(body, { status, headers: { "cache-control": "no-store" } });
 export async function handle(request: Request): Promise<Response> {
+  tidyAfter();
   const url = new URL(request.url), path = url.pathname.replace(/^\/api\//, "");
   try {
     const fitting = routes.filter((route) => route.path.test(path)), route = fitting.find(({ method }) => method === request.method);
