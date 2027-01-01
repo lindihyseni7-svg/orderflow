@@ -146,12 +146,15 @@ The same `externalId` sent twice is still one order. All routes stand in one tab
 
 `render.yaml` describes a free web service on [Render](https://render.com). Create it as a Blueprint and set `DATABASE_URL`, for example from [Neon](https://neon.tech). It is only deployed after the tests are green.
 
+It also runs on [Vercel](https://vercel.com): import the repository and set `DATABASE_URL`, best the pooled address of Neon. `vercel.json` sets the region. There is no server between two visits there, so cleaning up happens after an answer, at most every ten minutes.
+
 ## What it can't do
 
 - One storage per shop and one currency. No tax, no invoices, no serial numbers or expiry dates.
 - No direct connection to Shopify, WooCommerce or a courier. Orders come by API or file, and tracking numbers are typed.
 - The forecast doesn't know seasons or campaigns.
 - The camera needs https (or localhost). Moving cards on the board works with a mouse; on a phone the button on the card does the same.
+- The limits for logins and demos are counted in memory. With several servers, as on Vercel, each one counts for itself.
 - On a free server the first visit after a break takes up to a minute.
 
 MIT License. A portfolio project by [Arlind Hyseni](https://arlindhyseni.online), computer science student in Prishtina.
