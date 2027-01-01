@@ -4,6 +4,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { DemoButton } from "@/components/account";
 import { Race } from "@/components/race";
+import { Warehouse } from "@/components/warehouse";
 import { Barcode, ButtonLink, Logo } from "@/components/ui";
 import { advise, forecast, runsOut } from "@/core/plan";
 import { eanOf, goods } from "@/server/story";
@@ -52,7 +53,7 @@ export default async function Start() {
   return <>
     <div className="bg-blue text-white"><header className="wrap flex h-18 items-center gap-7"><Link href="/" aria-label="OrderFlow"><Logo light /></Link><nav aria-label="Sections" className="hidden gap-6 font-bold md:flex">{[["#why", "Every number explained"], ["#pack", "Packing"], ["#buy", "Buying"], ["#questions", "Questions"]].map(([href, name]) => <a key={href} href={href} className="underline-offset-4 hover:underline">{name}</a>)}</nav><div className="ml-auto flex items-center gap-2">{me ? <ButtonLink href="/app" look="glass">Open</ButtonLink> : <><Link href="/login" className="px-3 py-2 font-bold underline-offset-4 hover:underline">Log in</Link><ButtonLink href="/register" look="glass" className="max-sm:hidden">Create a shop</ButtonLink></>}</div></header></div>
     <main>
-      <div className="bg-blue text-white"><div className="wrap pt-10 pb-12 md:pt-16"><h1 className="wide max-w-5xl text-[46px] leading-[.98] md:text-[92px]">The last one is sold once.</h1><div className="mt-8 flex flex-wrap items-center gap-x-10 gap-y-6"><p className="max-w-xl text-lg md:text-xl">OrderFlow takes the orders of a small shop, reserves the goods, and never promises a piece that isn’t on the shelf.</p><div className="flex flex-wrap items-center gap-4">{enter}<span className="text-sm">No account needed</span></div></div></div></div>
+      <div className="relative isolate overflow-clip bg-blue text-white"><Warehouse /><div className="wrap pointer-events-none pt-10 pb-12 *:pointer-events-auto md:pt-20 md:pb-28"><h1 className="wide max-w-5xl text-[46px] leading-[.98] md:text-[92px]">The last one is sold once.</h1><div className="mt-8 flex flex-wrap items-center gap-x-10 gap-y-6"><p className="max-w-xl text-lg md:text-xl">OrderFlow takes the orders of a small shop, reserves the goods, and never promises a piece that isn’t on the shelf.</p><div className="flex flex-wrap items-center gap-4">{enter}<span className="text-sm">No account needed</span></div></div></div></div>
       <section aria-label="Try it" className="bg-[linear-gradient(var(--color-blue)_0_160px,var(--color-ground)_160px)] pb-20 md:pb-28"><div className="wrap"><Race /></div></section>
 
       <section aria-labelledby="why" className="bg-paper py-20 md:py-28"><div className="wrap"><Title id="why">Ask any number why it is there</Title><div className="mt-12 grid items-center gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)]"><div><p className="text-lg">In most lists, the stock is a number that somebody typed. In OrderFlow it is a sum. Goods are received, reserved, sold, returned or counted, and only that moves the number.</p>
