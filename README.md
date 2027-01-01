@@ -13,6 +13,8 @@ The button on the start page sends 50 real orders for one piece to PostgreSQL in
 - **Pack with the phone.** The camera reads EAN and Code 128 in the browser. A wrong piece or one too many is refused, and the parcel can only be closed complete. Hand scanners work too.
 - **Know the day it runs out.** A forecast with a range, and one list per supplier of what to buy, with the calculation beside it.
 - **Import without fear.** CSV and Excel are tried out in the real database and taken back. You see what would happen and which rows are wrong.
+- **Ctrl K** finds orders, products, customers and pages, and a short guide shows a new person around.
+- **Works with others.** In [LoomStock](https://github.com/lindihyseni7-svg/loomstock) a WhatsApp order is packed by OrderFlow over its API, and [InvoiceFlow](https://github.com/lindihyseni7-svg/invoiceflow) reads the bill.
 - **Orders** as a board or a list, returns with a count of what is still good, letters to customers, labels to print, reports, roles, invitations, a history, CSV and Excel exports, and an API for a shop.
 
 | | |

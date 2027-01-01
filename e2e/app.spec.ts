@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 
-test.beforeEach(({ page }) => { page.on("pageerror", (error) => { throw error; }); });
+test.beforeEach(async ({ page }) => { page.on("pageerror", (error) => { throw error; }); await page.addInitScript((key) => localStorage.setItem(key, "seen"), "orderflow-guide"); });
 async function demo(page: Page) { await page.goto("/"); await page.getByRole("button", { name: "Open the demo" }).first().click(); await expect(page.getByRole("heading", { name: /orders to send/ })).toBeVisible({ timeout: 20_000 }); }
 type Row = { id: string; sku: string; name: string; number: number; onHand: number; reserved: number; status: string };
 const read = async <T>(page: Page, path: string) => (await (await page.request.get(`/api/${path}`)).json()) as T;
@@ -77,4 +77,10 @@ test("every page is accessible and fits on a phone", async ({ page }) => {
 test("the public pages are accessible, and the app is closed", async ({ page }) => {
   for (const path of ["/", "/login", "/register", "/forgot", "/nothing-here"]) { await page.goto(path); await sound(page, path); }
   await page.goto("/app/orders"); await expect(page).toHaveURL(/\/login/); expect((await page.request.get("/api/orders")).status()).toBe(401); expect((await page.request.post("/api/orders", { data: {} })).status()).toBe(401);
+});
+
+test("search with the keyboard, and the guide", async ({ page }) => {
+  await demo(page); const { rows } = await read<{ rows: Row[] }>(page, "products"); await page.keyboard.press("Control+k"); const search = page.getByRole("combobox", { name: "Search everything" }); await search.fill(rows[0]!.sku);
+  await expect(page.getByRole("option", { name: rows[0]!.name }).first()).toBeVisible(); const { violations } = await new AxeBuilder({ page }).analyze(); expect(violations.map(({ id, nodes }) => `${id} ${nodes[0]?.html}`)).toEqual([]); await page.getByRole("option", { name: rows[0]!.name }).first().click(); await expect(page).toHaveURL(/products\/[0-9a-f-]{36}/);
+  await page.keyboard.press("Control+k"); await search.fill("show me"); await page.keyboard.press("Enter"); const guide = page.getByRole("complementary", { name: "Guide" }); for (let step = 0; step < 4; step++) await guide.getByRole("button", { name: "Next" }).click(); await guide.getByRole("button", { name: "Done" }).click(); await expect(guide).toBeHidden();
 });
