@@ -2,6 +2,10 @@
 
 **The last one is sold once.** OrderFlow takes the orders of a small shop, reserves the goods, and never promises a piece that isn't on the shelf. And it can explain every number in the storage.
 
+<a href="https://orderflow-rho-tawny.vercel.app"><img src="docs/live.svg" alt="Open the live site" width="330"></a>
+
+*It can need a few seconds to load when nobody was there for a while. The demo needs no account.*
+
 ![The start page: fifty buyers want the last piece, one of them got it](docs/images/start.webp)
 
 The button on the start page sends 50 real orders for one piece to PostgreSQL in the same moment. One is confirmed, 49 are saved and wait. Beside it stands what the usual "look first, then write" does on the same server.
