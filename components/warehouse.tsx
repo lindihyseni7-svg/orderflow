@@ -46,7 +46,7 @@ export function Warehouse() {
     const nearest = (at: V) => { let best: Box | null = null, least = 0.9; for (const box of boxes) { if (box.isOff) continue; const away = Math.hypot(Math.max(0, Math.abs(at[0] - box.home[0]) - box.size[0] / 2), Math.max(0, Math.abs(at[1] - box.home[1]) - box.size[1] / 2)); if (away < least) { least = away; best = box; } } return best; };
     const send = (box: Box | null) => { if (box) { box.isOff = true; box.way = 0.0001; } };
     const draw = (now: number) => {
-      const step = Math.min(0.05, (now - last) / 1000 || 0); last = now; time += step; drift += ((pointer.isIn ? pointer.x : Math.sin(time * 0.25) * 0.4) - drift) * Math.min(1, step * 2.5);
+      const step = Math.max(0, Math.min(0.05, (now - last) / 1000 || 0)); last = now; time += step; drift += ((pointer.isIn ? pointer.x : Math.sin(time * 0.25) * 0.4) - drift) * Math.min(1, step * 2.5);
       const width = frame.clientWidth, height = frame.clientHeight, dots = Math.min(devicePixelRatio, 1.75); if (element.width !== Math.round(width * dots) || element.height !== Math.round(height * dots)) { element.width = Math.round(width * dots); element.height = Math.round(height * dots); gl.viewport(0, 0, element.width, element.height); } ratio = width / height;
       eye = [drift * 1.6 - (ratio > 1.2 ? 2.2 : 0), 3.5 + (pointer.isIn ? pointer.y * 0.35 : 0), 10.2]; const target: V = [ratio > 1.2 ? -2.2 + drift * 0.5 : 0, 2.25, 0]; ahead = unit(minus(target, eye)); right = unit(cross(ahead, [0, 1, 0])); up = cross(right, ahead); zoom = ratio > 1.2 ? 1.62 : 1.5;
       const a = zoom / ratio, n = 0.1, f = 60, zz = (f + n) / (n - f), zw = (2 * f * n) / (n - f), e = [-dot(right, eye), -dot(up, eye), dot(ahead, eye)];
