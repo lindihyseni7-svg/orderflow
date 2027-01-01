@@ -1,12 +1,14 @@
 "use client";
 
 import { QueryClient, QueryClientProvider, useQuery, useQueryClient } from "@tanstack/react-query";
-import { BarChart3, Bell, Boxes, ClipboardList, History, LayoutGrid, LogOut, Menu, ScanBarcode, Settings, Truck, Users } from "lucide-react";
+import { BarChart3, Bell, Boxes, ClipboardList, History, LayoutGrid, LogOut, Menu, ScanBarcode, Search, Settings, Truck, Users } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { createContext, use, useEffect, useRef, useState, type ReactNode } from "react";
 import { call, get, Refused, type Me } from "./api";
 import { ago } from "./format";
+import { Guide } from "./guide";
+import { Palette } from "./palette";
 import { ButtonLink, cx, Logo, ToastProvider } from "./ui";
 
 const Person = createContext<Me | null>(null);
@@ -39,9 +41,9 @@ export function Shell({ me, children }: { me: Me; children: ReactNode }) {
     <header className="no-print relative z-30 bg-blue text-white"><div className="wrap flex h-16 items-center gap-5">
       <Link href="/app" aria-label="OrderFlow, overview"><Logo light /></Link>
       <nav aria-label="Pages" className="hidden gap-0.5 lg:flex">{pages.map(([href, name]) => <Link key={href} href={href} aria-current={isHere(href) ? "page" : undefined} className={cx("rounded-md px-2.5 py-1.5 font-semibold", isHere(href) ? "bg-white text-blue-deep" : "text-white hover:bg-white/15")}>{name}</Link>)}</nav>
-      <div className="ml-auto flex items-center gap-1">{canScan && <ButtonLink href="/app/scan" look="sun" small className="mr-1 max-lg:hidden"><ScanBarcode size={18} aria-hidden />Scan</ButtonLink>}<Notices /><button type="button" aria-label={me.isDemo ? "Leave the demo" : "Log out"} title={me.isDemo ? "Leave the demo" : `Log out ${me.name}`} onClick={() => void leave()} className="rounded-md p-2.5 hover:bg-white/15 max-lg:hidden"><LogOut size={20} aria-hidden /></button></div>
+      <div className="ml-auto flex items-center gap-1">{canScan && <ButtonLink href="/app/scan" look="sun" small className="mr-1 max-lg:hidden"><ScanBarcode size={18} aria-hidden />Scan</ButtonLink>}<button type="button" title="Search everything" aria-label="Search everything, Ctrl K" onClick={() => dispatchEvent(new Event("open-search"))} className="flex items-center gap-2 rounded-md p-2.5 text-sm font-semibold hover:bg-white/15"><Search size={20} aria-hidden /><span className="max-xl:hidden">Ctrl K</span></button><Notices /><button type="button" aria-label={me.isDemo ? "Leave the demo" : "Log out"} title={me.isDemo ? "Leave the demo" : `Log out ${me.name}`} onClick={() => void leave()} className="rounded-md p-2.5 hover:bg-white/15 max-lg:hidden"><LogOut size={20} aria-hidden /></button></div>
     </div></header>
-    <main id="main" tabIndex={-1} className="outline-none max-lg:pb-24">{children}</main>
+    <main id="main" tabIndex={-1} className="outline-none max-lg:pb-24">{children}</main><Palette pages={pages} canEdit={canScan} /><Guide />
     <nav aria-label="Pages" className="no-print fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-line bg-paper pb-[env(safe-area-inset-bottom)] lg:hidden">
       {[pages[0], pages[1]].map(([href, name, Icon]) => <Link key={href} href={href} aria-current={isHere(href) ? "page" : undefined} className={cx(bottom, isHere(href) ? "text-blue" : "text-soft")}><Icon size={21} aria-hidden />{name}</Link>)}
       {canScan ? <Link href="/app/scan" aria-current={isHere("/app/scan") ? "page" : undefined} className="relative grid justify-items-center text-[11px] font-bold"><span className="-mt-5 grid size-13 place-items-center rounded-full bg-sun text-ink shadow-high"><ScanBarcode size={26} aria-hidden /></span>Scan</Link> : <Link href="/app/reports" className={cx(bottom, isHere("/app/reports") ? "text-blue" : "text-soft")}><BarChart3 size={21} aria-hidden />Reports</Link>}
