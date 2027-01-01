@@ -20,7 +20,7 @@ function Sheet({ pages, canEdit, onClose }: { pages: readonly (readonly [string,
   const router = useRouter(), dialog = useRef<HTMLDialogElement>(null), [text, setText] = useState(""), [at, setAt] = useState(0), q = useDeferredValue(text.trim());
   const found = useQuery({ queryKey: ["palette", q], enabled: q.length > 1, placeholderData: (old) => old, queryFn: async () => { const ask = (what: string) => get<Found>(`${what}?${new URLSearchParams({ q })}`), [orders, products, customers] = await Promise.all([ask("orders"), ask("products"), ask("customers")]); return { orders: orders.rows.slice(0, 5), products: products.rows.slice(0, 5), customers: customers.rows.slice(0, 4) }; } }).data;
   useEffect(() => { const element = dialog.current; if (element && !element.open) element.showModal(); }, []);
-  const to = (href: string) => () => { onClose(); router.push(href); }, has = (title: string) => plain(title).includes(plain(q));
+  const to = (href: string) => () => { onClose(); router.push(href); }, has = (title: string) => plain(title).includes(plain(text.trim()));
   const lines: Line[] = [
     ...(q.length > 1 && found ? [...found.orders.map((one): Line => ({ key: one.id, title: `Order ${one.number}`, note: one.customer ?? "", Icon: ClipboardList, go: to(`/app/orders/${one.id}`) })), ...found.products.map((one): Line => ({ key: one.id, title: one.name!, note: one.sku ?? "", Icon: Boxes, go: to(`/app/products/${one.id}`) })), ...found.customers.map((one): Line => ({ key: one.id, title: one.name!, note: one.city ?? "Customer", Icon: User, go: to(`/app/customers/${one.id}`) }))] : []),
     ...pages.filter(([, name]) => has(name)).map(([href, name, Icon]): Line => ({ key: href, title: name, note: "Page", Icon, go: to(href) })),
